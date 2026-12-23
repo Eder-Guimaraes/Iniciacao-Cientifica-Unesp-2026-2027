@@ -5,14 +5,16 @@ from fastapi import FastAPI
 
 from database.database import Base, engine
 from routers import readings
-from services.serial_service import start_serial_service
+from services.serial_service import SerialService
+
+serial_service = SerialService()
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # código executado quando a aplicação inicia
     Thread(
-        target=start_serial_service,
+        target=serial_service.start,
         daemon=True
     ).start()
 
