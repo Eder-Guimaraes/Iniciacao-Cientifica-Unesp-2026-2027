@@ -46,10 +46,12 @@ class SerialService:
 
             print(repr(line))
 
-            self._save_reading(line)
+            data = json.loads(line)
 
-    def _save_reading(self, line: str):
-        data = json.loads(line)
+            self.process_message(data)
+
+
+    def _save_reading(self, data: dict):
 
         db = SessionLocal()
 
@@ -65,3 +67,74 @@ class SerialService:
 
         finally:
             db.close()
+
+
+    def _save_status(self, data: dict):
+
+        db = SessionLocal()
+
+        try:
+            status = Reading(
+                state = data["state"],
+                summary = data["summary"],
+            )
+
+            db.add(status)
+            db.commit()
+
+        finally:
+            db.close()
+
+    def _save_event(self, data: dict):
+    
+            db = SessionLocal()
+    
+            try:
+                event = Reading( #vamos criar uma model diferente
+                    event=data["event"],
+                    description=data["description"],
+                )
+    
+                db.add(event)
+                db.commit()
+    
+            finally:
+                db.close()
+
+    def _save_alert(self, data: dict):
+
+        db = SessionLocal()
+
+        try:
+            alert = Reading(
+                level=data["level"],
+                code=data["code"],
+                description=data["description"],
+            )
+
+            db.add(alert)
+            db.commit()
+
+        finally:
+            db.close()
+        
+
+    #Função que processa as leituras e decide seu tipo
+    def process_message(self, data: dict):
+        match data["type"]:
+
+            case "reading":
+                self._save_reading(data["data"])
+
+            case "status":
+                self._save_status(data["data"])
+
+            case "event":
+                self._save_event(data["data"])
+
+            case "alert":
+                self._save_alert(data["data"])
+
+            case _:
+                print(f"Tipo de mensagem desconhecido: {data['type']}")
+            
