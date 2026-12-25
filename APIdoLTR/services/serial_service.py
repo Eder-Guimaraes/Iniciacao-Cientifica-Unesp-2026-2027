@@ -6,9 +6,16 @@ import logging
 import serial
 
 from dotenv import load_dotenv
+from pydantic import ValidationError
 
 from database.database import SessionLocal
 from models.readings import Reading
+
+from schemas.messages import MessageRequest
+from schemas.reading import ReadingRequest
+from schemas.status import StatusRequest
+from schemas.event import EventRequest
+from schemas.alert import AlertRequest
 
 logger = logging.getLogger(__name__)
 
@@ -46,22 +53,28 @@ class SerialService:
             if not line:
                 continue
 
-            logging.info(repr(line))
+            logger.debug("Mensagem recebida: %s", line)
 
-            data = json.loads(line)
+            try:
+                raw_message = json.loads(line)
 
-            self.process_message(data)
+                data = MessageRequest.model_validate(raw_message)
+
+                self.process_message(data)
+
+            except ValidationError as e:
+                logger.error("Mensagem inválida recebida: %s", e)
 
 
-    def _save_reading(self, data: dict):
+    def _save_reading(self, data: ReadingRequest):
 
         db = SessionLocal()
 
         try:
             reading = Reading(
-                setpoint=data["setpoint"],
-                control_signal=data["control_signal"],
-                temperature=data["temperature"]
+                setpoint=data.setpoint,
+                control_signal=data.control_signal,
+                temperature=data.temperature
             )
 
             db.add(reading)
@@ -71,14 +84,14 @@ class SerialService:
             db.close()
 
 
-    def _save_status(self, data: dict):
+    def _save_status(self, data: StatusRequest):
 
         db = SessionLocal()
 
         try:
             status = Reading(
-                state = data["state"],
-                summary = data["summary"],
+                state = data.state,
+                summary = data.summary,
             )
 
             db.add(status)
@@ -87,14 +100,14 @@ class SerialService:
         finally:
             db.close()
 
-    def _save_event(self, data: dict):
+    def _save_event(self, data: EventRequest):
     
             db = SessionLocal()
     
             try:
                 event = Reading( #vamos criar uma model diferente
-                    event=data["event"],
-                    description=data["description"],
+                    event=data.event,
+                    description=data.description,
                 )
     
                 db.add(event)
@@ -103,15 +116,15 @@ class SerialService:
             finally:
                 db.close()
 
-    def _save_alert(self, data: dict):
+    def _save_alert(self, data: AlertRequest):
 
         db = SessionLocal()
 
         try:
             alert = Reading(
-                level=data["level"],
-                code=data["code"],
-                description=data["description"],
+                level=data.level,
+                code=data.code,
+                description=data.description,
             )
 
             db.add(alert)
@@ -122,21 +135,22 @@ class SerialService:
         
 
     #Função que processa as leituras e decide seu tipo
-    def process_message(self, data: dict):
-        match data["type"]:
+    def process_message(self, data: MessageRequest):
+        match data.type:
 
             case "reading":
-                self._save_reading(data["data"])
+                reading = ReadingRequest.model_validate(data.data)
+                self._save_reading(reading)
 
             case "status":
-                self._save_status(data["data"])
+                status = StatusRequest.model_validate(data.data)
+                self._save_status(status)
 
             case "event":
-                self._save_event(data["data"])
+                event = EventRequest.model_validate(data.data)
+                self._save_event(event)
 
             case "alert":
-                self._save_alert(data["data"])
-
-            case _:
-                logger.error(f"Tipo de mensagem desconhecido: {data['type']}")
+                alert = AlertRequest.model_validate(data.data)
+                self._save_alert(alert)
             
