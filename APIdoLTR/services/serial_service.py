@@ -1,6 +1,7 @@
 import json
 import os
 import time
+import logging
 
 import serial
 
@@ -9,8 +10,9 @@ from dotenv import load_dotenv
 from database.database import SessionLocal
 from models.readings import Reading
 
-load_dotenv()
+logger = logging.getLogger(__name__)
 
+load_dotenv()
 
 class SerialService:
 
@@ -22,12 +24,12 @@ class SerialService:
             try:
                 self._connect()
 
-                print("Serial conectada!")
+                logger.info("Serial conectada na porta %s", self.serial.port)
 
                 self._read_loop()
 
             except serial.SerialException:
-                print("Arduino não conectado. Tentando novamente...")
+                logger.warning("Arduino não conectado. Tentando novamente...")
                 time.sleep(5)
 
     def _connect(self):
@@ -44,7 +46,7 @@ class SerialService:
             if not line:
                 continue
 
-            print(repr(line))
+            logging.info(repr(line))
 
             data = json.loads(line)
 
@@ -136,5 +138,5 @@ class SerialService:
                 self._save_alert(data["data"])
 
             case _:
-                print(f"Tipo de mensagem desconhecido: {data['type']}")
+                logger.error(f"Tipo de mensagem desconhecido: {data['type']}")
             

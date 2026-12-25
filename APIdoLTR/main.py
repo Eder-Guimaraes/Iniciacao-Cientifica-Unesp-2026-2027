@@ -1,5 +1,6 @@
 from threading import Thread
 from contextlib import asynccontextmanager
+import logging
 
 from fastapi import FastAPI
 
@@ -7,8 +8,12 @@ from database.database import Base, engine
 from routers import readings
 from services.serial_service import SerialService
 
-serial_service = SerialService()
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s | %(levelname)s | %(name)s | %(message)s"
+)
 
+serial_service = SerialService()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -21,7 +26,7 @@ async def lifespan(app: FastAPI):
     yield
 
     # código executado quando a aplicação encerra
-    print("Encerrando aplicação...")
+    logging.info("Encerrando aplicação...")
 
 
 app = FastAPI(lifespan=lifespan)
