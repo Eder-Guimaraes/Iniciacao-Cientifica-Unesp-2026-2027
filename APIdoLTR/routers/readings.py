@@ -24,10 +24,10 @@ reading_service = ReadingService()
 def get_all_readings(db: db_dependency):
     return reading_service.get_all_readings(db)
 
-@router.get("/latest", response_model=list[ReadingResponse])
+@router.get("/latest", response_model=ReadingResponse)
 def get_latest_reading(db: db_dependency):
     return reading_service.get_latest_reading(db)
 
-@router.get("/{reading_id}", response_model=list[ReadingResponse])
+@router.get("/{reading_id}", response_model=ReadingResponse)
 def get_reading_by_id(db: db_dependency, reading_id: Annotated[int, Path(gt=0)]):
     return reading_service.get_reading_by_id(db, reading_id)

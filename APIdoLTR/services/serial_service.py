@@ -10,6 +10,9 @@ from pydantic import ValidationError
 
 from database.database import SessionLocal
 from models.readings import Reading
+from models.alert import Alert
+from models.event import Event
+from models.status import Status
 
 from schemas.messages import MessageRequest
 from schemas.reading import ReadingRequest
@@ -35,8 +38,8 @@ class SerialService:
 
                 self._read_loop()
 
-            except serial.SerialException:
-                logger.warning("Arduino não conectado. Tentando novamente...")
+            except serial.SerialException as e:
+                logger.warning("Arduino não conectado. Tentando novamente... Motivo: %s", e)
                 time.sleep(5)
 
     def _connect(self):
@@ -53,17 +56,23 @@ class SerialService:
             if not line:
                 continue
 
-            logger.debug("Mensagem recebida: %s", line)
+            logger.info("Mensagem recebida: %s", line)
 
             try:
                 raw_message = json.loads(line)
 
                 data = MessageRequest.model_validate(raw_message)
 
-                self.process_message(data)
+                self._process_message(data)
+
+            except json.JSONDecodeError:
+                logger.error("JSON inválido recebido da serial.")
 
             except ValidationError as e:
                 logger.error("Mensagem inválida recebida: %s", e)
+
+            except Exception:
+                logger.exception("Erro inesperado.")
 
 
     def _save_reading(self, data: ReadingRequest):
@@ -89,7 +98,7 @@ class SerialService:
         db = SessionLocal()
 
         try:
-            status = Reading(
+            status = Status(
                 state = data.state,
                 summary = data.summary,
             )
@@ -105,7 +114,7 @@ class SerialService:
             db = SessionLocal()
     
             try:
-                event = Reading( #vamos criar uma model diferente
+                event = Event( #vamos criar uma model diferente
                     event=data.event,
                     description=data.description,
                 )
@@ -121,7 +130,7 @@ class SerialService:
         db = SessionLocal()
 
         try:
-            alert = Reading(
+            alert = Alert(
                 level=data.level,
                 code=data.code,
                 description=data.description,
@@ -135,7 +144,7 @@ class SerialService:
         
 
     #Função que processa as leituras e decide seu tipo
-    def process_message(self, data: MessageRequest):
+    def _process_message(self, data: MessageRequest):
         match data.type:
 
             case "reading":

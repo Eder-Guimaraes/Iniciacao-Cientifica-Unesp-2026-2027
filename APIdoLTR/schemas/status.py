@@ -11,4 +11,4 @@ class StatusRequest(BaseModel):
         "OFFLINE"
     ]
 
-    summary: str = Field(gt=5, lt=150)
+    summary: str = Field(min_length=3)

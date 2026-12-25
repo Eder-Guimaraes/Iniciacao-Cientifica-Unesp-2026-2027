@@ -8,6 +8,11 @@ from database.database import Base, engine
 from routers import readings
 from services.serial_service import SerialService
 
+from models.readings import Reading
+from models.status import Status
+from models.event import Event
+from models.alert import Alert
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s | %(levelname)s | %(name)s | %(message)s"
