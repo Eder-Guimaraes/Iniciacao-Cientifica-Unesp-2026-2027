@@ -1,10 +1,11 @@
-from fastapi import APIRouter, Depends, Path
+from fastapi import APIRouter, Depends, Path, Query
 from app.database.database import SessionLocal
 from sqlalchemy.orm import Session
 from app.services.reading_service import ReadingService
 from app.schemas.reading import ReadingResponse
 
-from typing import Annotated
+from typing import Annotated, Optional
+from datetime import datetime
 
 router = APIRouter(prefix="/readings", tags=["Readings Managment"])
 
@@ -21,8 +22,8 @@ reading_service = ReadingService()
 
 #os getis
 @router.get("/", response_model=list[ReadingResponse])
-def get_all_readings(db: db_dependency):
-    return reading_service.get_all_readings(db)
+def get_all_readings(db: db_dependency, start: Optional[datetime] = Query(None), end: Optional[datetime] = Query(None)):
+    return reading_service.get_all_readings(db, start, end)
 
 @router.get("/latest", response_model=ReadingResponse)
 def get_latest_reading(db: db_dependency):

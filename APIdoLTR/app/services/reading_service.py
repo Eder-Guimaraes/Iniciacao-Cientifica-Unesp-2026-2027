@@ -3,17 +3,27 @@ from fastapi import HTTPException, status
 
 from app.models.readings import Reading
 
+from datetime import datetime
+
 class ReadingService:
 
-    def get_all_readings(self, db: Session):
-        readings = (
-            db.query(Reading)
-            .order_by(Reading.id.desc())
-            .limit(50)
-            .all()
-        )
-        
-        return readings
+    def get_all_readings(self, db: Session, start: datetime | None = None, end: datetime | None = None):
+        query = db.query(Reading)
+
+        if start is not None and end is not None:
+            query = query.filter((Reading.timestamp >= start) & (Reading.timestamp <= end))
+            return query.all()
+
+        elif start is not None and end is None:
+            query = query.filter(Reading.timestamp >= start).order_by(Reading.timestamp.asc()).limit(50)
+            return query.all()
+
+        elif start is None and end is None:
+            query = query.order_by(Reading.timestamp.desc()).limit(50)
+            return query.all()
+
+        else:
+            raise HTTPException(status_code=400, detail="O parâmetro 'end' só pode ser utilizado junto com 'start'.")
 
     def get_latest_reading(self, db: Session):
         reading = (
