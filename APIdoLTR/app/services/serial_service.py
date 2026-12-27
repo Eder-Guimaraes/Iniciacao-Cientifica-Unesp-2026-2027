@@ -5,7 +5,8 @@ import logging
 
 import serial
 
-from dotenv import load_dotenv
+from app.core.config import settings
+
 from pydantic import ValidationError
 
 from app.database.database import SessionLocal
@@ -21,8 +22,6 @@ from app.schemas.event import EventRequest
 from app.schemas.alert import AlertRequest
 
 logger = logging.getLogger(__name__)
-
-load_dotenv()
 
 class SerialService:
 
@@ -44,8 +43,8 @@ class SerialService:
 
     def _connect(self):
         self.serial = serial.Serial(
-            port=os.getenv("SERIAL_PORT"),
-            baudrate=int(os.getenv("SERIAL_BAUDRATE")),
+            port=settings.serial_port,
+            baudrate=settings.serial_baudrate,
             timeout=1
         )
 

@@ -1,8 +1,8 @@
 import time
 import serial
 
-from database.database import SessionLocal
-from models.readings import Reading
+from APIdoLTR.app.database.database import SessionLocal
+from APIdoLTR.app.models.readings import Reading
 
 arduino = serial.Serial(port='COM4', baudrate=115200, timeout=.1)
 time.sleep(2)

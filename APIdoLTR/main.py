@@ -1,8 +1,9 @@
 from threading import Thread
 from contextlib import asynccontextmanager
-import logging
+from app.core.logging import setup_logging
 
 from fastapi import FastAPI
+import logging
 
 from app.database.database import Base, engine
 from app.routers import readings
@@ -13,10 +14,9 @@ from app.models.status import Status
 from app.models.event import Event
 from app.models.alert import Alert
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s | %(levelname)s | %(name)s | %(message)s"
-)
+logger = logging.getLogger(__name__)
+
+setup_logging()
 
 serial_service = SerialService()
 
