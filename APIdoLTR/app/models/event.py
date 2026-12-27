@@ -1,14 +1,13 @@
-from database.database import Base
+from app.database.database import Base
 from sqlalchemy import Column, Integer, String, DateTime
 from datetime import datetime, UTC
 
-class Alert(Base):
-    __tablename__ = "alerts"
+class Event(Base):
+    __tablename__ = "events"
 
     id = Column(Integer, primary_key = True, index = True)
 
-    level = Column(String, nullable=False)
-    code = Column(String)
-    description = Column(String)
+    event = Column(String, nullable=False)
+    description = Column(String, nullable=False)
 
     timestamp = Column(DateTime, default=lambda: datetime.now(UTC), nullable=False)

@@ -8,17 +8,17 @@ import serial
 from dotenv import load_dotenv
 from pydantic import ValidationError
 
-from database.database import SessionLocal
-from models.readings import Reading
-from models.alert import Alert
-from models.event import Event
-from models.status import Status
+from app.database.database import SessionLocal
+from app.models.readings import Reading
+from app.models.alert import Alert
+from app.models.event import Event
+from app.models.status import Status
 
-from schemas.messages import MessageRequest
-from schemas.reading import ReadingRequest
-from schemas.status import StatusRequest
-from schemas.event import EventRequest
-from schemas.alert import AlertRequest
+from app.schemas.messages import MessageRequest
+from app.schemas.reading import ReadingRequest
+from app.schemas.status import StatusRequest
+from app.schemas.event import EventRequest
+from app.schemas.alert import AlertRequest
 
 logger = logging.getLogger(__name__)
 
@@ -38,8 +38,8 @@ class SerialService:
 
                 self._read_loop()
 
-            except serial.SerialException as e:
-                logger.warning("Arduino não conectado. Tentando novamente... Motivo: %s", e)
+            except serial.SerialException:
+                logger.warning("Arduino não conectado. Tentando novamente...")
                 time.sleep(5)
 
     def _connect(self):

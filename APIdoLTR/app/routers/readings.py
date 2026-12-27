@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends, Path
-from database.database import SessionLocal
+from app.database.database import SessionLocal
 from sqlalchemy.orm import Session
-from services.reading_service import ReadingService
-from schemas.reading import ReadingResponse
+from app.services.reading_service import ReadingService
+from app.schemas.reading import ReadingResponse
 
 from typing import Annotated
 

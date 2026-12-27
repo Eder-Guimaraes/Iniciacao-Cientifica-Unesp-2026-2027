@@ -4,14 +4,14 @@ import logging
 
 from fastapi import FastAPI
 
-from database.database import Base, engine
-from routers import readings
-from services.serial_service import SerialService
+from app.database.database import Base, engine
+from app.routers import readings
+from app.services.serial_service import SerialService
 
-from models.readings import Reading
-from models.status import Status
-from models.event import Event
-from models.alert import Alert
+from app.models.readings import Reading
+from app.models.status import Status
+from app.models.event import Event
+from app.models.alert import Alert
 
 logging.basicConfig(
     level=logging.INFO,

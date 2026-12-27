@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 from fastapi import HTTPException, status
 
-from models.readings import Reading
+from app.models.readings import Reading
 
 class ReadingService:
 

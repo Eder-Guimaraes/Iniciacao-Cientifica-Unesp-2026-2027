@@ -1,4 +1,4 @@
-from database.database import Base
+from app.database.database import Base
 from sqlalchemy import Column, Integer, String, DateTime
 from datetime import datetime, UTC
 
