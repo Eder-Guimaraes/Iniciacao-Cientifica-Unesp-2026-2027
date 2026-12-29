@@ -6,8 +6,8 @@ from pydantic import BaseModel
 class MessageRequest(BaseModel):
     type: Literal[
         "reading",
-        "status",
-        "event"
+        "event",
+        "heartbeat"
     ]
 
     data: dict

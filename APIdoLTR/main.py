@@ -7,10 +7,11 @@ import logging
 
 from app.database.database import Base, engine
 from app.routers import readings
+from app.routers import heartbeat
 from app.services.serial_service import SerialService
 
 from app.models.readings import Reading
-from app.models.status import Status
+from app.models.device import Device
 from app.models.event import Event
 from app.models.alert import Alert
 
@@ -39,3 +40,4 @@ app = FastAPI(lifespan=lifespan)
 Base.metadata.create_all(bind=engine)
 
 app.include_router(readings.router)
+app.include_router(heartbeat.router)

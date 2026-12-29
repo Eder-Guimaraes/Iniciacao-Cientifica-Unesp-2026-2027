@@ -11,12 +11,13 @@ from pydantic import ValidationError
 from app.database.database import SessionLocal
 from app.models.readings import Reading
 from app.models.event import Event
-from app.models.status import Status
 
 from app.schemas.messages import MessageRequest
 from app.schemas.reading import ReadingRequest
-from app.schemas.status import StatusRequest
+from app.schemas.heartbeat import HeartbeatPayload
 from app.schemas.event import EventRequest
+
+from app.services.heartbeat_service import registrar_heartbeat
 
 logger = logging.getLogger(__name__)
 
@@ -89,32 +90,17 @@ class SerialService:
             db.close()
 
 
-    def _save_status(self, data: StatusRequest):
-
+    def _save_heartbeat(self, data: HeartbeatPayload):
         db = SessionLocal()
 
         try:
-            status = Status(state = data.state)
-
-            last_status = (
-                db.query(Status)
-                .order_by(Status.timestamp.desc())
-                .first()
-            )
-
-            if last_status is None:
-                db.add(status)
-                db.commit()
-            
-            elif (last_status.state != data.state):
-                db.add(status)
-                db.commit()
-
-            else:
-                pass
+            atualizado = registrar_heartbeat(db, data.device_id, data.uptime_ms)
+            if not atualizado:
+                logger.warning("Heartbeat ignorado: device '%s' não cadastrado.", data.device_id)
 
         finally:
             db.close()
+
 
     def _save_event(self, data: EventRequest):
     
@@ -141,9 +127,9 @@ class SerialService:
                 reading = ReadingRequest.model_validate(data.data)
                 self._save_reading(reading)
 
-            case "status":
-                status = StatusRequest.model_validate(data.data)
-                self._save_status(status)
+            case "heartbeat":
+                status = HeartbeatPayload.model_validate(data.data)
+                self._save_heartbeat(status)
 
             case "event":
                 event = EventRequest.model_validate(data.data)
