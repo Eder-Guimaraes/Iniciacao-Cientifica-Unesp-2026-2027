@@ -11,5 +11,4 @@ class AlertRequest(BaseModel):
         "CRITICAL"
     ]
 
-    code: str
     description: str

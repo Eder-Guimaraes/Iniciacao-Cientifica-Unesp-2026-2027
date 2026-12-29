@@ -1,5 +1,4 @@
 import json
-import os
 import time
 import logging
 
@@ -11,7 +10,6 @@ from pydantic import ValidationError
 
 from app.database.database import SessionLocal
 from app.models.readings import Reading
-from app.models.alert import Alert
 from app.models.event import Event
 from app.models.status import Status
 
@@ -19,7 +17,6 @@ from app.schemas.messages import MessageRequest
 from app.schemas.reading import ReadingRequest
 from app.schemas.status import StatusRequest
 from app.schemas.event import EventRequest
-from app.schemas.alert import AlertRequest
 
 logger = logging.getLogger(__name__)
 
@@ -97,13 +94,24 @@ class SerialService:
         db = SessionLocal()
 
         try:
-            status = Status(
-                state = data.state,
-                summary = data.summary,
+            status = Status(state = data.state)
+
+            last_status = (
+                db.query(Status)
+                .order_by(Status.timestamp.desc())
+                .first()
             )
 
-            db.add(status)
-            db.commit()
+            if last_status is None:
+                db.add(status)
+                db.commit()
+            
+            elif (last_status.state != data.state):
+                db.add(status)
+                db.commit()
+
+            else:
+                pass
 
         finally:
             db.close()
@@ -123,23 +131,6 @@ class SerialService:
     
             finally:
                 db.close()
-
-    def _save_alert(self, data: AlertRequest):
-
-        db = SessionLocal()
-
-        try:
-            alert = Alert(
-                level=data.level,
-                code=data.code,
-                description=data.description,
-            )
-
-            db.add(alert)
-            db.commit()
-
-        finally:
-            db.close()
         
 
     #Função que processa as leituras e decide seu tipo
@@ -157,8 +148,3 @@ class SerialService:
             case "event":
                 event = EventRequest.model_validate(data.data)
                 self._save_event(event)
-
-            case "alert":
-                alert = AlertRequest.model_validate(data.data)
-                self._save_alert(alert)
-            

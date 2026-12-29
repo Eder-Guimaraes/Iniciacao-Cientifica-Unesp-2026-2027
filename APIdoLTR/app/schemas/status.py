@@ -4,11 +4,4 @@ from pydantic import BaseModel, Field
 
 
 class StatusRequest(BaseModel):
-    state: Literal[
-        "HEALTHY",
-        "DEGRADED",
-        "UNHEALTHY",
-        "OFFLINE"
-    ]
-
-    summary: str = Field(min_length=3)
+    state: Literal[0, 1] = Field(strict=True)

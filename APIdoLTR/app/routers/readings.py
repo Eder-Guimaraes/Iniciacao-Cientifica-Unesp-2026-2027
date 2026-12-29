@@ -22,7 +22,11 @@ reading_service = ReadingService()
 
 #os getis
 @router.get("/", response_model=list[ReadingResponse])
-def get_all_readings(db: db_dependency, start: Optional[datetime] = Query(None), end: Optional[datetime] = Query(None)):
+def get_all_readings(
+    db: db_dependency, 
+    start: Optional[datetime] = Query(None), 
+    end: Optional[datetime] = Query(None)
+):
     return reading_service.get_all_readings(db, start, end)
 
 @router.get("/latest", response_model=ReadingResponse)

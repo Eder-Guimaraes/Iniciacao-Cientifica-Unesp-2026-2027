@@ -7,7 +7,6 @@ class Status(Base):
 
     id = Column(Integer, primary_key=True, index=True)
 
-    state = Column(String, nullable=False)
-    summary = Column(String)
+    state = Column(Integer, nullable=False)
 
     timestamp = Column(DateTime, default=lambda: datetime.now(UTC), nullable=False)

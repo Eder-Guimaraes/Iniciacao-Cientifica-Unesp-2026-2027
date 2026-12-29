@@ -7,8 +7,7 @@ class MessageRequest(BaseModel):
     type: Literal[
         "reading",
         "status",
-        "event",
-        "alert"
+        "event"
     ]
 
     data: dict
