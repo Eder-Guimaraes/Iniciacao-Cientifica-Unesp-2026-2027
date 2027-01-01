@@ -78,6 +78,7 @@ class SerialService:
 
         try:
             reading = Reading(
+                device_id=data.device_id,
                 setpoint=data.setpoint,
                 control_signal=data.control_signal,
                 temperature=data.temperature
