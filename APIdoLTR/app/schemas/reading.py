@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 from datetime import datetime
 
 class ReadingRequest(BaseModel):
@@ -7,6 +7,8 @@ class ReadingRequest(BaseModel):
     temperature: float = Field(gt=-1, lt=101)
 
 class ReadingResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     timestamp: datetime
     setpoint: float

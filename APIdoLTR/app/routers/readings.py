@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, Path, Query
-from app.database.database import SessionLocal
+from app.database.database import get_db
 from sqlalchemy.orm import Session
 from app.services.reading_service import ReadingService
 from app.schemas.reading import ReadingResponse
@@ -8,13 +8,6 @@ from typing import Annotated, Optional
 from datetime import datetime
 
 router = APIRouter(prefix="/readings", tags=["Readings Managment"])
-
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
 
 db_dependency = Annotated[Session, Depends(get_db)]
 

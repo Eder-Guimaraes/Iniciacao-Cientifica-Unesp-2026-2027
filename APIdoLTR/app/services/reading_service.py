@@ -28,7 +28,7 @@ class ReadingService:
     def get_latest_reading(self, db: Session):
         reading = (
             db.query(Reading)
-            .order_by(Reading.id.desc())
+            .order_by(Reading.timestamp.desc())
             .first()
         )
 

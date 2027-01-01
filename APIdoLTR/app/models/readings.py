@@ -8,8 +8,8 @@ class Reading(Base):
 
     id = Column(Integer, primary_key=True, index=True)
 
-    setpoint = Column(Float)
-    control_signal = Column(Float)
-    temperature = Column(Float)
+    setpoint = Column(Float, nullable=False)
+    control_signal = Column(Float, nullable=False)
+    temperature = Column(Float, nullable=False)
 
-    timestamp = Column(DateTime, default=lambda: datetime.now(UTC))
+    timestamp = Column(DateTime(timezone=True), nullable=False, default=lambda: datetime.now(UTC))

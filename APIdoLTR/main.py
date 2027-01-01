@@ -32,7 +32,7 @@ async def lifespan(app: FastAPI):
     yield
 
     # código executado quando a aplicação encerra
-    logging.info("Encerrando aplicação...")
+    logger.info("Encerrando aplicação...")
 
 
 app = FastAPI(lifespan=lifespan)
