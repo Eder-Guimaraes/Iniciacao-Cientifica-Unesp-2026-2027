@@ -8,6 +8,7 @@ import logging
 from app.database.database import Base, engine
 from app.routers import readings
 from app.routers import heartbeat
+from app.routers import events
 from app.services.serial_service import SerialService
 
 from app.models.readings import Reading
@@ -41,3 +42,4 @@ Base.metadata.create_all(bind=engine)
 
 app.include_router(readings.router)
 app.include_router(heartbeat.router)
+app.include_router(events.router)
